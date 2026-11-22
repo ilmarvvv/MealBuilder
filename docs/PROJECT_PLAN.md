@@ -1361,27 +1361,30 @@ Make the core MealBuilder experience understandable in English, German, and Ukra
 
 ### Required Sub-milestones
 
-The order of sub-milestones 19.1–19.3 will be decided later.
+Complete the built-in catalog format first, then localize the interface and content, then review usability.
 
-#### Milestone 19.1: Interface and Built-in Content Localization
+#### Milestone 19.1: Built-in Catalog and Measurement Format
+
+- [ ] Select five real branded store products as a small catalog test set
+- [ ] Include generic foods such as potato and carrot in the test set
+- [ ] Define separate formats for generic foods and branded store products
+- [ ] Decide which product fields are required: name, brand or manufacturer, nutrition basis, source, and package information
+- [ ] Define how built-in Ingredient names are stored and displayed in English, German, and Ukrainian
+- [ ] Define search behavior when the selected language differs from an Ingredient's original name
+- [ ] Decide how one or several pieces are entered and converted to grams, including how estimated and exact weights are distinguished
+- [ ] Verify that the approved formats work in Recipes, Add Food, and Daily Plans
+- [ ] Define the format and ownership rules for built-in Recipes, including localized names
+- [ ] Add built-in data only after its format and source rules are approved
+
+#### Milestone 19.2: Interface Localization and Account Language
 
 - [ ] Define language selection, default language, and fallback behavior
 - [ ] Localize interface text, validation messages, dates, numbers, and units
-- [ ] Define how built-in Ingredient and Recipe names are stored and displayed in English, German, and Ukrainian
-- [ ] Define search behavior when the selected language differs from an item's original name
 - [ ] Keep user-created names and descriptions as entered unless the user explicitly edits them
 - [ ] Verify the complete core workflow and layouts in all three languages
-
-#### Milestone 19.2: Built-in Catalog and Measurement Format
-
-- [ ] Define the format and ownership rules for built-in Recipes
-- [ ] Define separate formats for generic foods and branded store products
-- [ ] Decide which product fields are required: name, brand or manufacturer, nutrition basis, source, and package information
-- [ ] Select five real branded store products as a small catalog test set
-- [ ] Include generic foods such as potato and carrot in the test set
-- [ ] Decide how one or several pieces are entered and converted to grams, including how estimated and exact weights are distinguished
-- [ ] Verify that the approved formats work in Recipes, Add Food, and Daily Plans
-- [ ] Add built-in data only after its format and source rules are approved
+- [ ] On the first visit, or when an account has no saved language, use a country signal to default to German in Germany, Ukrainian in Ukraine, and English elsewhere or when the country is unknown
+- [ ] Save the chosen interface language in the user account and use it on later visits and other devices, even if the user's country changes
+- [ ] Allow the user to change the account language at any time; do not use cookies or browser storage for the language preference
 
 #### Milestone 19.3: Usability and Accessibility Review
 
@@ -1403,6 +1406,7 @@ Run MealBuilder online, first for the owner and then for a small group of tester
 #### Milestone 20.1: Online Setup
 
 - [ ] Choose hosting for the React client, ASP.NET Core API, and database
+- [ ] Verify that the deployed country signal supports the first-visit language defaults and that English remains the fallback when it is unavailable
 - [ ] Configure the Client API URL, secure API settings, secrets, HTTPS, cookies, and CORS for the chosen deployment
 - [ ] Verify production Client build and API publish
 - [ ] Back up the existing database and rehearse migrations and restoration on a copy
@@ -1464,6 +1468,12 @@ Make MealBuilder safe and understandable for public users, document its operatio
 
 This section contains ideas that may be useful for the project in the future, but are not part of the nearest implementation plan.
 
+### Library and Search Improvements
+
+- [ ] Let users star favorite Ingredients and Recipes
+  - Store each user's favorites separately.
+  - Show matching favorites first in search results, followed by other matching items.
+
 ### Ingredient Improvements
 
 - [ ] Add ingredient category
@@ -1496,7 +1506,7 @@ This section contains ideas that may be useful for the project in the future, bu
   - After the ingredient is created, return to the recipe ingredient add flow with the new ingredient available for selection.
 
 - [ ] Add fixed ingredient measurement conversions
-  - Milestone 19.2 decides the initial piece-based input needed for generic foods; broader conversions remain a Future Idea.
+  - Milestone 19.1 decides the initial piece-based input needed for generic foods; broader conversions remain a Future Idea.
   - Allow ingredient nutrition values to use either a per 100 g or per 100 ml basis.
   - Support gram, milliliter, piece, and slice input.
   - Add an optional grams-per-milliliter conversion when both mass and volume input are needed.
