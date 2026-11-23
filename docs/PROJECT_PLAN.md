@@ -1744,6 +1744,11 @@ This section contains ideas that may be useful for the project in the future, bu
 
 - [ ] Improve UI
 
+- [ ] Support relative numeric input and inline arithmetic in amount fields
+  - Apply `+50`, `-20`, `*2`, or `/4` to the current value after confirmation (for example, `200 g` with `+50` becomes `250 g`).
+  - Allow standalone expressions such as `100+50` as inline arithmetic.
+  - Reject invalid expressions, division by zero, and results outside the field's allowed range.
+
 - [ ] Rework the calorie progress indicator to use percentage-based ranges
   - Calculate calorie statuses from the percentage of the user's daily target instead of fixed calorie differences.
   - Ensure the ranges scale consistently for users with different daily calorie targets.
