@@ -835,43 +835,23 @@ Complete Prepared Recipes, Daily Plans, and the Calendar through Domain, persist
 
 ### Goal
 
-Make the core MealBuilder experience understandable in English, German, and Ukrainian; define a trustworthy built-in food catalog; and resolve major usability problems before Online Alpha.
+Prepare a trustworthy built-in catalog and usable core workflows before Online Alpha.
 
 ### Required Sub-milestones
 
-Complete the built-in catalog format first, then localize the interface and content, then review usability.
+Complete the catalog format first, then the usability review.
 
 #### Milestone 19.1: Built-in Catalog and Measurement Format
 
-- [ ] Select five real branded store products as a small catalog test set
-- [ ] Include generic foods such as potato and carrot in the test set
-- [ ] Define separate formats for generic foods and branded store products
-- [ ] Decide which product fields are required: name, brand or manufacturer, nutrition basis, source, and package information
-- [ ] Define how built-in Ingredient names are stored and displayed in English, German, and Ukrainian
-- [ ] Define search behavior when the selected language differs from an Ingredient's original name
-- [ ] Decide how one or several pieces are entered and converted to grams, including how estimated and exact weights are distinguished
-- [ ] Verify that the approved formats work in Recipes, Add Food, and Daily Plans
-- [ ] Define the format and ownership rules for built-in Recipes, including localized names
-- [ ] Add built-in data only after its format and source rules are approved
+- [ ] Define formats for generic and branded foods using five store products and foods such as potato and carrot; approve name, brand, package, nutrition basis, and source fields.
+- [ ] Define piece-to-gram input with estimated and exact weights.
+- [ ] Define the format and ownership rules for built-in Recipes.
+- [ ] Verify the approved formats in Recipes, Add Food, and Daily Plans; then add approved built-in data.
 
-#### Milestone 19.2: Interface Localization and Account Language
+#### Milestone 19.2: Usability and Accessibility Review
 
-- [ ] Define language selection, default language, and fallback behavior
-- [ ] Localize interface text, validation messages, dates, numbers, and units
-- [ ] Keep user-created names and descriptions as entered unless the user explicitly edits them
-- [ ] Verify the complete core workflow and layouts in all three languages
-- [ ] On the first visit, or when an account has no saved language, use a country signal to default to German in Germany, Ukrainian in Ukraine, and English elsewhere or when the country is unknown
-- [ ] Save the chosen interface language in the user account and use it on later visits and other devices, even if the user's country changes
-- [ ] Allow the user to change the account language at any time; do not use cookies or browser storage for the language preference
-
-#### Milestone 19.3: Usability and Accessibility Review
-
-- [ ] Define a short list of tasks a new user should complete without instructions
-- [ ] Review Onboarding, Library, Recipe, Prepare Recipe, Add Food, Dashboard, and Planner flows
-- [ ] Check mobile layout, keyboard interaction, focus, readable text, and error messages
-- [ ] Observe where users hesitate, make mistakes, or cannot complete a task
-- [ ] Record findings with severity and fix problems that block the core workflow
-- [ ] Repeat the review after major localization and built-in catalog changes
+- [ ] Observe new users completing core tasks; check mobile layout, keyboard interaction, focus, readable text, and error messages.
+- [ ] Record and fix problems that block the core workflow; repeat the review after catalog changes.
 
 ### Milestone 20: Controlled Online Validation
 
@@ -883,33 +863,27 @@ Run MealBuilder online, first for the owner and then for a small group of tester
 
 #### Milestone 20.1: Online Setup
 
-- [ ] Choose hosting for the React client, ASP.NET Core API, and database
-- [ ] Verify that the deployed country signal supports the first-visit language defaults and that English remains the fallback when it is unavailable
-- [ ] Configure the Client API URL, secure API settings, secrets, HTTPS, cookies, and CORS for the chosen deployment
-- [ ] Verify production Client build and API publish
-- [ ] Back up the existing database and rehearse migrations and restoration on a copy
-- [ ] Document the deployment and recovery steps
-- [ ] Deploy MealBuilder with access limited to the owner
+- [ ] Choose hosting for the Client, API, and database; configure the API URL, secure settings, secrets, HTTPS, cookies, and CORS.
+- [ ] Verify the production Client build and API publish.
+- [ ] Back up the database and rehearse migrations and restoration on a copy.
+- [ ] Document deployment and recovery, then deploy with access limited to the owner.
 
 #### Milestone 20.2: Owner Alpha
 
-- [ ] Verify Login, Onboarding, calorie target, Ingredients, Recipes, Prepared Recipes, Daily Plans, and Calendar online
-- [ ] Check desktop and mobile layouts, errors, and logs
-- [ ] Fix problems that prevent moving to a small tester group
+- [ ] Verify Login, Onboarding, calorie target, Ingredients, Recipes, Prepared Recipes, Daily Plans, and Calendar online.
+- [ ] Check desktop and mobile layouts, errors, and logs; fix blockers before inviting testers.
 
 #### Milestone 20.3: Closed Beta
 
-- [ ] Give controlled access to a small group and collect feedback during at least one week of real use
-- [ ] Observe where users cannot complete tasks or need explanations
-- [ ] Verify authentication and ownership isolation end to end
-- [ ] Check desktop and mobile workflows with tester feedback
+- [ ] Invite a small tester group for at least one week of real use and collect feedback.
+- [ ] Observe task completion and verify core workflows on desktop and mobile.
+- [ ] Verify authentication and ownership isolation end to end.
 
 #### Milestone 20.4: Focused Refinement
 
-- [ ] Fix critical bugs and confusing core interactions
-- [ ] Decide whether one-time Recipes, duplicate-name prevention, and further pagination are required for `1.0.0`
-- [ ] Confirm that the core workflow is stable enough for public access
-- [ ] Update this plan with decisions made from beta findings
+- [ ] Fix critical bugs and confusing core interactions found during beta.
+- [ ] Decide whether one-time Recipes, duplicate-name prevention, and further pagination are required for `1.0.0`.
+- [ ] Record the beta decisions and confirm the core workflow is ready for public access.
 
 ### Milestone 21: Public Release 1.0.0
 
@@ -921,30 +895,34 @@ Make MealBuilder safe and understandable for public users, document its operatio
 
 #### Milestone 21.1: Public-Access Readiness
 
-- [ ] Add password recovery and protection against excessive requests to public authentication endpoints
-- [ ] Review dependency advisories and resolve applicable issues
-- [ ] Verify production configuration, backups, restoration, and error logs
-- [ ] Resolve all release-blocking beta issues
+- [ ] Add password recovery and protection against excessive requests to public authentication endpoints.
+- [ ] Resolve applicable dependency advisories and verify production configuration, backups, restoration, and error logs.
+- [ ] Resolve all release-blocking beta issues.
 
 #### Milestone 21.2: Prototype Retirement and Documentation
 
-- [ ] Confirm that the React application covers all required prototype workflows
-- [ ] Confirm that no required code or data remains only in `MealBuilder.Web`
-- [ ] Remove `MealBuilder.Web` from the solution and repository only after explicit approval
-- [ ] Make `MealBuilder.Api` the primary backend host
-- [ ] Update the README, project setup instructions, final architecture, deployment documentation, and this plan
+- [ ] Confirm that React covers all required prototype workflows and no required code or data remains only in `MealBuilder.Web`.
+- [ ] After explicit approval, remove `MealBuilder.Web` from the solution and repository and make `MealBuilder.Api` the primary backend host.
+- [ ] Update the README, setup instructions, architecture, deployment documentation, and this roadmap.
 
 #### Milestone 21.3: Release Verification and Launch
 
-- [ ] Run all backend automated tests, Client build and lint, and API production publish
-- [ ] Run a final end-to-end smoke test on the deployed application
-- [ ] Verify registration, login, and all primary workflows in production
-- [ ] Confirm that no release-blocking errors appear in production logs
-- [ ] Create and publish the final version `1.0.0` release
+- [ ] Run backend automated tests, Client build and lint, and API production publish.
+- [ ] Smoke-test registration, login, and primary workflows in production; confirm the logs contain no release-blocking errors.
+- [ ] Create and publish the `1.0.0` release.
 
 ## Future Ideas
 
 This section contains ideas that may be useful for the project in the future, but are not part of the nearest implementation plan.
+
+### Localization
+
+- [ ] Add English, German, and Ukrainian support for the interface and built-in content
+  - Localize interface text, validation messages, dates, numbers, and units.
+  - Define translated names for built-in Ingredients and Recipes and cross-language search; leave user-created text as entered.
+  - When no account language is saved, default by country (Germany: German; Ukraine: Ukrainian; otherwise or unknown: English).
+  - Save the user's chosen language in the account, allow changes at any time, and use it across devices instead of browser storage.
+  - Verify core workflows and layouts in all three languages and check the deployed country signal when this feature is implemented.
 
 ### Library and Search Improvements
 
