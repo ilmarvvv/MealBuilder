@@ -14,11 +14,13 @@ type RecipeFormProps = {
   ingredients: Ingredient[]
   initialValues?: RecipeInput
   requireChanges?: boolean
+  requireNewName?: boolean
   errors?: string[]
   isSubmitting: boolean
   submitLabel: string
   cancelPath: string
   onSubmit: (input: RecipeInput) => Promise<void>
+  onSaveAsNew?: (input: RecipeInput) => Promise<void>
 }
 
 let nextRowKey = 0
@@ -98,11 +100,13 @@ export default function RecipeForm({
   ingredients,
   initialValues,
   requireChanges = false,
+  requireNewName = false,
   errors = [],
   isSubmitting,
   submitLabel,
   cancelPath,
   onSubmit,
+  onSaveAsNew,
 }: RecipeFormProps) {
   const [name, setName] = useState(initialValues?.name ?? '')
   const [description, setDescription] = useState(
@@ -113,6 +117,8 @@ export default function RecipeForm({
     createIngredientRows(initialValues),
   )
   const [validationErrors, setValidationErrors] = useState<string[]>([])
+
+  const [isSavingAsNew, setIsSavingAsNew] = useState(false)
 
   const nutrition = useMemo(
     () =>
@@ -228,7 +234,7 @@ export default function RecipeForm({
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
-    if (requireChanges && !hasChanges) {
+    if (isSubmitting || (requireChanges && !hasChanges)) {
       return
     }
 
@@ -238,7 +244,44 @@ export default function RecipeForm({
       return
     }
 
+    if (
+      requireNewName &&
+      initialValues &&
+      input.name.toLowerCase() === initialValues.name.trim().toLowerCase()
+    ) {
+      setValidationErrors(['Give the new Recipe a different name.'])
+      return
+    }
+
     await onSubmit(input)
+  }
+
+  async function handleSaveAsNew() {
+    if (!onSaveAsNew || isSubmitting) {
+      return
+    }
+
+    const input = buildInput()
+
+    if (!input) {
+      return
+    }
+
+    if (
+      initialValues &&
+      input.name.toLowerCase() === initialValues.name.trim().toLowerCase()
+    ) {
+      setValidationErrors(['Give the new Recipe a different name.'])
+      return
+    }
+
+    setIsSavingAsNew(true)
+
+    try {
+      await onSaveAsNew(input)
+    } finally {
+      setIsSavingAsNew(false)
+    }
   }
 
   return (
@@ -351,6 +394,17 @@ export default function RecipeForm({
           Cancel
         </Link>
 
+        {onSaveAsNew && (
+          <button
+            type="button"
+            className="recipe-form__save-as-new"
+            disabled={isSubmitting}
+            onClick={() => void handleSaveAsNew()}
+          >
+            {isSavingAsNew ? 'Saving...' : 'Save as new'}
+          </button>
+        )}
+
         <button
           type="submit"
           className={
@@ -360,7 +414,7 @@ export default function RecipeForm({
           }
           disabled={isSubmitting || (requireChanges && !hasChanges)}
         >
-          {isSubmitting ? 'Saving...' : submitLabel}
+          {isSubmitting && !isSavingAsNew ? 'Saving...' : submitLabel}
         </button>
       </footer>
     </form>

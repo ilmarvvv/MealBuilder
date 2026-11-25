@@ -95,7 +95,7 @@ export default function CreateRecipePage() {
         getApiErrorMessages(
           error,
           isCopying
-            ? 'Unable to create the Recipe copy.'
+            ? 'Unable to save the new Recipe.'
             : 'Unable to create the Recipe.',
         ),
       )
@@ -123,11 +123,13 @@ export default function CreateRecipePage() {
       <header className="recipe-form-page__header">
         <p className="recipe-form-page__eyebrow">Personal Recipe</p>
 
-        <h2>{isCopying ? 'Copy Recipe' : 'Add Recipe'}</h2>
+        <h2>
+          {sourceRecipe ? `New Recipe from ${sourceRecipe.name}` : 'Add Recipe'}
+        </h2>
 
         <p>
           {isCopying
-            ? 'Change at least one detail to create a new Recipe. The original stays unchanged.'
+            ? 'Give this version a new name. The original Recipe stays unchanged.'
             : 'Add Ingredients, add a Description if you like, and review nutrition.'}
         </p>
       </header>
@@ -137,9 +139,10 @@ export default function CreateRecipePage() {
         ingredients={ingredients}
         initialValues={sourceRecipe ?? undefined}
         requireChanges={isCopying}
+        requireNewName={isCopying}
         errors={[...errors, ...ingredientRefreshErrors]}
         isSubmitting={isSubmitting}
-        submitLabel={isCopying ? 'Create Copy' : 'Create Recipe'}
+        submitLabel={isCopying ? 'Save as new' : 'Create Recipe'}
         cancelPath={
           sourceRecipe
             ? `/library/recipes/${sourceRecipe.id}`

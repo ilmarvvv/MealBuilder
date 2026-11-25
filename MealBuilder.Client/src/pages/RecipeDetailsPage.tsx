@@ -134,7 +134,7 @@ export default function RecipeDetailsPage() {
             className="recipe-details__edit"
             to={`/library/recipes/new?copyFrom=${recipe.id}`}
           >
-            Copy Recipe
+            Create variation
           </Link>
         </div>
       </header>

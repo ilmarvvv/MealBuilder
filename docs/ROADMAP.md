@@ -839,16 +839,22 @@ Prepare a trustworthy built-in catalog and usable core workflows before Online A
 
 ### Required Sub-milestones
 
-Complete the catalog format first, then the usability review.
+Complete the Recipe variation flow, then the catalog format, then the usability review.
 
-#### Milestone 19.1: Built-in Catalog and Measurement Format
+#### Milestone 19.1: Recipe Variations
+
+- [x] Rename the existing Copy Recipe flow to Create variation and Save as new.
+- [x] Save the current Edit Recipe form values as a new Recipe without changing the original.
+- [x] Require a name different from the source Recipe and verify the flows, Client build, and lint.
+
+#### Milestone 19.2: Built-in Catalog and Measurement Format
 
 - [ ] Define formats for generic and branded foods using five store products and foods such as potato and carrot; approve name, brand, package, nutrition basis, and source fields.
 - [ ] Define piece-to-gram input with estimated and exact weights.
 - [ ] Define the format and ownership rules for built-in Recipes.
 - [ ] Verify the approved formats in Recipes, Add Food, and Daily Plans; then add approved built-in data.
 
-#### Milestone 19.2: Usability and Accessibility Review
+#### Milestone 19.3: Usability and Accessibility Review
 
 - [ ] Observe new users completing core tasks; check mobile layout, keyboard interaction, focus, readable text, and error messages.
 - [ ] Record and fix problems that block the core workflow; repeat the review after catalog changes.
@@ -962,7 +968,7 @@ This section contains ideas that may be useful for the project in the future, bu
   - After the ingredient is created, return to the recipe ingredient add flow with the new ingredient available for selection.
 
 - [ ] Add fixed ingredient measurement conversions
-  - Milestone 19.1 decides the initial piece-based input needed for generic foods; broader conversions remain a Future Idea.
+  - Milestone 19.2 decides the initial piece-based input needed for generic foods; broader conversions remain a Future Idea.
   - Allow ingredient nutrition values to use either a per 100 g or per 100 ml basis.
   - Support gram, milliliter, piece, and slice input.
   - Add an optional grams-per-milliliter conversion when both mass and volume input are needed.
@@ -1070,8 +1076,8 @@ This section contains ideas that may be useful for the project in the future, bu
   - Decide in Milestone 20.4 whether this is required for `1.0.0`.
 
 - [ ] Prevent duplicate personal Recipe names
-  - Copy Recipe currently allows a new Recipe with the original name when another field changes.
-  - Decide whether names must be unique only when copying or across Create, Copy, and Edit for each user.
+  - Create variation and Save as new require a name different from the source Recipe, but another existing Recipe may still have that name.
+  - Decide whether names must be unique across Create, Save as new, and Edit for each user.
   - Define how to compare names and handle existing duplicates before enforcing the rule in the API and form.
 
 ### Menu Planning Improvements

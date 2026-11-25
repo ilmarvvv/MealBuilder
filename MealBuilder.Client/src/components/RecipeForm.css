@@ -413,6 +413,18 @@
   min-width: 10rem;
 }
 
+.recipe-form__actions .recipe-form__save-as-new {
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  background: var(--color-surface-muted);
+}
+
+.recipe-form__actions .recipe-form__save-as-new:not(:disabled):hover {
+  border-color: var(--color-accent);
+  color: var(--color-text);
+  background: var(--color-accent-soft);
+}
+
 .recipe-form__actions .recipe-form__submit--unchanged:disabled {
   border: 1px solid var(--color-border);
   color: var(--color-text-muted);

@@ -99,6 +99,25 @@ export default function EditRecipePage() {
     }
   }
 
+  async function handleSaveAsNew(input: RecipeInput) {
+    if (!recipe) {
+      return
+    }
+
+    setIsSubmitting(true)
+    setErrors([])
+
+    try {
+      const createdRecipe = await recipeApi.create(input)
+
+      navigate(`/library/recipes/${createdRecipe.id}`, { replace: true })
+    } catch (error) {
+      setErrors(getApiErrorMessages(error, 'Unable to save a new Recipe.'))
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
   if (isLoading) {
     return <LoadingIndicator message="Loading Recipe..." />
   }
@@ -128,7 +147,10 @@ export default function EditRecipePage() {
 
         <h2>Edit Recipe</h2>
 
-        <p>Update the Ingredients and Description for {recipe.name}.</p>
+        <p>
+          Save Changes updates {recipe.name}. Save as new creates a separate
+          Recipe.
+        </p>
       </header>
 
       <RecipeForm
@@ -139,6 +161,7 @@ export default function EditRecipePage() {
         submitLabel="Save Changes"
         cancelPath={`/library/recipes/${recipe.id}`}
         onSubmit={handleSubmit}
+        onSaveAsNew={handleSaveAsNew}
       />
     </section>
   )
