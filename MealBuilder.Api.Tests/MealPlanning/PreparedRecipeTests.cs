@@ -12,6 +12,42 @@ public sealed class PreparedRecipeTests(
     : IClassFixture<MealBuilderApiFactory>
 {
     [Fact]
+    public async Task Create_WithScaleFactor_ScalesIngredientsAndPreservesCaloriesPerPortion()
+    {
+        using var client = factory.CreateHttpsClient();
+        await RecipeTestHelper.RegisterUserAsync(client);
+
+        var ingredients = await RecipeTestHelper.GetBuiltInIngredientsAsync(client);
+        var ingredient = ingredients.First(item => item.CaloriesPer100g > 0m);
+
+        var sourceRecipe = await RecipeTestHelper.CreateRecipeAsync(
+            client,
+            new RecipeRequest(
+                Name: "Scaled recipe",
+                Description: null,
+                Servings: 3,
+                Ingredients: [new RecipeIngredientRequest(ingredient.Id, 200m)]));
+
+        var preparedRecipe = await MealPlanningTestHelper.CreatePreparedRecipeAsync(
+            client,
+            new CreatePreparedRecipeRequest(
+                RecipeId: sourceRecipe.Id,
+                PreparedDate: new DateOnly(2026, 8, 24),
+                TotalPortions: 4.5m,
+                Allocations: [],
+                ScaleFactor: 1.5m));
+
+        Assert.Equal(4.5m, preparedRecipe.TotalPortions);
+        Assert.Equal(300m, Assert.Single(preparedRecipe.Ingredients).Grams);
+        Assert.Equal(
+            sourceRecipe.TotalNutrition.Calories * 1.5m,
+            preparedRecipe.TotalNutrition.Calories);
+        Assert.Equal(
+            sourceRecipe.NutritionPerServing.Calories,
+            preparedRecipe.NutritionPerPortion.Calories);
+    }
+
+    [Fact]
     public async Task Create_WhenSourceRecipeChanges_PreservesSnapshot()
     {
         using var client = factory.CreateHttpsClient();

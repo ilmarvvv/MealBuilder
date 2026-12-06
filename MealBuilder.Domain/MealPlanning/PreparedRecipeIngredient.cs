@@ -12,7 +12,8 @@ public sealed class PreparedRecipeIngredient
     }
 
     internal PreparedRecipeIngredient(
-        RecipeIngredient recipeIngredient)
+    RecipeIngredient recipeIngredient,
+    decimal scaleFactor)
     {
         ArgumentNullException.ThrowIfNull(recipeIngredient);
 
@@ -22,21 +23,31 @@ public sealed class PreparedRecipeIngredient
                 "The source recipe ingredient must include its ingredient.");
         }
 
+        var scaledGrams = recipeIngredient.Grams * scaleFactor;
+
+        if (scaledGrams > RecipeIngredient.MaxGrams)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(scaleFactor),
+                scaleFactor,
+                $"Scaled ingredient amount cannot exceed {RecipeIngredient.MaxGrams} grams.");
+        }
+
         var ingredient = recipeIngredient.Ingredient;
-        var multiplier = recipeIngredient.Grams / 100m;
+        var nutritionMultiplier = scaledGrams / 100m;
 
         NameSnapshot = NormalizeName(ingredient.Name);
-        Grams = recipeIngredient.Grams;
+        Grams = scaledGrams;
         Position = recipeIngredient.Position;
 
-        Calories = ingredient.CaloriesPer100g * multiplier;
-        Protein = ingredient.ProteinPer100g * multiplier;
-        Fat = ingredient.FatPer100g * multiplier;
+        Calories = ingredient.CaloriesPer100g * nutritionMultiplier;
+        Protein = ingredient.ProteinPer100g * nutritionMultiplier;
+        Fat = ingredient.FatPer100g * nutritionMultiplier;
         Carbohydrates =
-            ingredient.CarbohydratesPer100g * multiplier;
-        Sugars = ingredient.SugarsPer100g * multiplier;
-        Fiber = ingredient.FiberPer100g * multiplier;
-        Salt = ingredient.SaltPer100g * multiplier;
+            ingredient.CarbohydratesPer100g * nutritionMultiplier;
+        Sugars = ingredient.SugarsPer100g * nutritionMultiplier;
+        Fiber = ingredient.FiberPer100g * nutritionMultiplier;
+        Salt = ingredient.SaltPer100g * nutritionMultiplier;
     }
 
     public int Id { get; private set; }

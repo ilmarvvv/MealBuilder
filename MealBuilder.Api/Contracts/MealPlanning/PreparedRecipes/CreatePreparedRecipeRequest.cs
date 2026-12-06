@@ -17,4 +17,5 @@ public sealed record CreatePreparedRecipeRequest(
 
     [Required]
     [MaxLength(PreparedRecipePortionDistributor.MaxPlannedDays)]
-    PreparedRecipeAllocationRequest[] Allocations);
+    PreparedRecipeAllocationRequest[] Allocations,
+        decimal? ScaleFactor = null);

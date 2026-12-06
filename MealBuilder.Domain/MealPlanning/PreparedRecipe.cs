@@ -17,7 +17,8 @@ public sealed class PreparedRecipe
         string ownerId,
         Recipe sourceRecipe,
         DateOnly preparedDate,
-        decimal totalPortions)
+        decimal totalPortions,
+        decimal? scaleFactor)
     {
         ArgumentNullException.ThrowIfNull(sourceRecipe);
 
@@ -31,6 +32,22 @@ public sealed class PreparedRecipe
 
         sourceRecipe.EnsureCanBeSaved();
 
+        if (scaleFactor <= 0m)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(scaleFactor),
+                scaleFactor,
+                "Scale factor must be greater than zero.");
+        }
+
+        if (scaleFactor is decimal factor &&
+            totalPortions != sourceRecipe.Servings * factor)
+        {
+            throw new ArgumentException(
+                "Total portions must equal recipe servings multiplied by the scale factor.",
+                nameof(totalPortions));
+        }
+
         OwnerId = normalizedOwnerId;
         SourceRecipeId = sourceRecipe.Id;
         SourceRecipe = sourceRecipe;
@@ -43,7 +60,7 @@ public sealed class PreparedRecipe
                          recipeIngredient.Position))
         {
             _ingredients.Add(
-                new PreparedRecipeIngredient(recipeIngredient));
+            new PreparedRecipeIngredient(recipeIngredient, scaleFactor ?? 1m));
         }
     }
 
@@ -67,16 +84,18 @@ public sealed class PreparedRecipe
         Ingredients => _ingredients.AsReadOnly();
 
     public static PreparedRecipe Create(
-        string ownerId,
-        Recipe sourceRecipe,
-        DateOnly preparedDate,
-        decimal totalPortions)
+    string ownerId,
+    Recipe sourceRecipe,
+    DateOnly preparedDate,
+    decimal totalPortions,
+    decimal? scaleFactor = null)
     {
         return new PreparedRecipe(
             ownerId,
             sourceRecipe,
             preparedDate,
-            totalPortions);
+            totalPortions,
+            scaleFactor);
     }
 
     private static void ValidateSourceRecipe(

@@ -13,18 +13,18 @@ const numberFormatter = new Intl.NumberFormat('en', {
   maximumFractionDigits: 2,
 })
 
-function nutritionPerPortion(
+function scaleNutrition(
   total: RecipeNutrition,
-  portions: number,
+  factor: number,
 ): RecipeNutrition {
   return {
-    calories: total.calories / portions,
-    protein: total.protein / portions,
-    fat: total.fat / portions,
-    carbohydrates: total.carbohydrates / portions,
-    sugars: total.sugars / portions,
-    fiber: total.fiber / portions,
-    salt: total.salt / portions,
+    calories: total.calories * factor,
+    protein: total.protein * factor,
+    fat: total.fat * factor,
+    carbohydrates: total.carbohydrates * factor,
+    sugars: total.sugars * factor,
+    fiber: total.fiber * factor,
+    salt: total.salt * factor,
   }
 }
 
@@ -56,7 +56,7 @@ export default function PrepareRecipePage() {
     plannerDate === null ? null : `/planner?date=${plannerDate}`
 
   const [recipe, setRecipe] = useState<Recipe | null>(null)
-  const [totalPortions, setTotalPortions] = useState<string | null>(null)
+  const [scaleFactor, setScaleFactor] = useState<number | null>(1)
   const [isLoading, setIsLoading] = useState(true)
   const [errors, setErrors] = useState<string[]>([])
 
@@ -67,7 +67,7 @@ export default function PrepareRecipePage() {
       setIsLoading(true)
       setErrors([])
       setRecipe(null)
-      setTotalPortions(null)
+      setScaleFactor(1)
 
       if (!Number.isInteger(parsedRecipeId) || parsedRecipeId <= 0) {
         setErrors(['Recipe not found.'])
@@ -119,11 +119,20 @@ export default function PrepareRecipePage() {
   const returnPath = plannerPath ?? recipeDetailsPath
   const returnLabel =
     plannerPath === null ? 'Back to Recipe' : 'Back to Planner'
-  const portionCount = Number(totalPortions ?? recipe.servings)
-  const perPortionNutrition =
-    Number.isFinite(portionCount) && portionCount > 0
-      ? nutritionPerPortion(recipe.totalNutrition, portionCount)
-      : null
+  const numericScaleFactor = scaleFactor ?? 0
+  const hasValidScaleFactor =
+    Number.isFinite(numericScaleFactor) &&
+    numericScaleFactor > 0 &&
+    numericScaleFactor === Number(numericScaleFactor.toFixed(2)) &&
+    Number.isFinite(recipe.servings * numericScaleFactor)
+
+  const preparedPortions = hasValidScaleFactor
+    ? Number((recipe.servings * numericScaleFactor).toFixed(2))
+    : null
+
+  const preparedNutrition = hasValidScaleFactor
+    ? scaleNutrition(recipe.totalNutrition, numericScaleFactor)
+    : null
 
   return (
     <section className="prepare-recipe-page">
@@ -145,8 +154,11 @@ export default function PrepareRecipePage() {
             </div>
 
             <p className="prepare-recipe-page__snapshot-meta">
-              {recipe.servings} recipe servings · {recipe.ingredients.length}{' '}
-              ingredients
+              {preparedPortions === null
+                ? '—'
+                : numberFormatter.format(preparedPortions)}{' '}
+              {preparedPortions === 1 ? 'portion' : 'portions'} ·{' '}
+              {recipe.ingredients.length} ingredients
             </p>
 
             <section>
@@ -158,7 +170,9 @@ export default function PrepareRecipePage() {
                     <span>{ingredient.ingredientName}</span>
 
                     <strong>
-                      {numberFormatter.format(ingredient.grams)} g
+                      {hasValidScaleFactor
+                        ? `${numberFormatter.format(ingredient.grams * numericScaleFactor)} g`
+                        : '—'}
                     </strong>
                   </li>
                 ))}
@@ -169,16 +183,17 @@ export default function PrepareRecipePage() {
           <section className="prepare-recipe-page__nutrition">
             <h2>Nutrition</h2>
 
-            {perPortionNutrition === null ? (
+            {preparedNutrition === null ? (
               <p>
-                Enter a valid total portion count to see nutrition per portion.
+                Enter a valid multiplier to see the prepared batch nutrition.
               </p>
             ) : (
               <RecipeNutritionSummary
-                total={recipe.totalNutrition}
-                perServing={perPortionNutrition}
+                total={preparedNutrition}
+                perServing={recipe.nutritionPerServing}
                 title="Nutrition"
-                description="Whole recipe values and nutrition per prepared portion."
+                description="Nutrition for the prepared batch and one portion."
+                totalTitle="Prepared Batch"
                 perServingTitle="Per Portion"
                 splitCarbsAndSugars
               />
@@ -190,7 +205,8 @@ export default function PrepareRecipePage() {
           recipe={recipe}
           initialDate={plannerDate ?? undefined}
           cancelPath={returnPath}
-          onTotalPortionsChange={setTotalPortions}
+          scaleFactor={scaleFactor}
+          onScaleFactorChange={setScaleFactor}
           onPrepared={(preparedRecipe) => {
             navigate(`/planner?date=${preparedRecipe.preparedDate}`, {
               replace: true,

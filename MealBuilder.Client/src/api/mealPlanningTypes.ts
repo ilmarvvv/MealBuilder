@@ -23,6 +23,7 @@ export type CreatePreparedRecipeInput = {
   recipeId: number
   preparedDate: string
   totalPortions: number
+  scaleFactor?: number
   allocations: PreparedRecipeAllocationInput[]
 }
 
@@ -30,6 +31,7 @@ export type PreparedRecipePlanningPreviewInput = {
   recipeId: number
   preparedDate: string
   totalPortions: number
+  scaleFactor?: number
   startDate: string
   plannedDays: number
 }

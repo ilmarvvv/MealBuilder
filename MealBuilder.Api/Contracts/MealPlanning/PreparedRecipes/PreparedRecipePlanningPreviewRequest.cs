@@ -18,4 +18,5 @@ public sealed record PreparedRecipePlanningPreviewRequest(
     DateOnly StartDate,
 
     [Range(1, PreparedRecipePortionDistributor.MaxPlannedDays)]
-    int PlannedDays);
+        int PlannedDays,
+        decimal? ScaleFactor = null);

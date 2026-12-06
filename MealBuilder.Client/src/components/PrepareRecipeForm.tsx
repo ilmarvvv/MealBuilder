@@ -14,7 +14,8 @@ type PrepareRecipeFormProps = {
   recipe: Recipe
   initialDate?: string
   cancelPath: string
-  onTotalPortionsChange: (value: string) => void
+  scaleFactor: number | null
+  onScaleFactorChange: (value: number | null) => void
   onPrepared: (preparedRecipe: PreparedRecipe) => void
 }
 
@@ -32,7 +33,6 @@ function toApiPlannedTime(value: string) {
 const portionFormatter = new Intl.NumberFormat('en', {
   maximumFractionDigits: 2,
 })
-
 function describeDailyPortions(allocations: PreparedRecipeAllocationInput[]) {
   const portions = allocations.map((allocation) => allocation.portions)
   const minimum = Math.min(...portions)
@@ -53,13 +53,13 @@ export default function PrepareRecipeForm({
   recipe,
   initialDate,
   cancelPath,
-  onTotalPortionsChange,
+  scaleFactor,
+  onScaleFactorChange,
   onPrepared,
 }: PrepareRecipeFormProps) {
   const defaultDate = initialDate ?? getTodayInputValue()
 
   const [preparedDate, setPreparedDate] = useState(defaultDate)
-  const [totalPortions, setTotalPortions] = useState(String(recipe.servings))
   const [startDate, setStartDate] = useState(defaultDate)
   const [plannedDays, setPlannedDays] = useState(String(recipe.servings))
   const [defaultPlannedTime, setDefaultPlannedTime] = useState('')
@@ -73,10 +73,16 @@ export default function PrepareRecipeForm({
   const previewRequestId = useRef(0)
   const defaultPlannedTimeRef = useRef('')
 
-  const numericTotalPortions = Number(totalPortions)
+  const numericScaleFactor = scaleFactor ?? 0
+  const numericTotalPortions = Number(
+    (recipe.servings * numericScaleFactor).toFixed(2),
+  )
 
   const numericPlannedDays = Number(plannedDays)
   const hasValidPlanningInputs =
+    Number.isFinite(numericScaleFactor) &&
+    numericScaleFactor > 0 &&
+    numericScaleFactor === Number(numericScaleFactor.toFixed(2)) &&
     Number.isFinite(numericTotalPortions) &&
     numericTotalPortions > 0 &&
     Number.isInteger(numericPlannedDays) &&
@@ -122,7 +128,8 @@ export default function PrepareRecipeForm({
         const preview = await preparedRecipeApi.previewPlanning({
           recipeId: recipe.id,
           preparedDate,
-          totalPortions: Number(totalPortions),
+          totalPortions: numericTotalPortions,
+          scaleFactor: numericScaleFactor,
           startDate,
           plannedDays: Number(plannedDays),
         })
@@ -163,7 +170,8 @@ export default function PrepareRecipeForm({
     hasValidPlanningInputs,
     recipe.id,
     preparedDate,
-    totalPortions,
+    numericTotalPortions,
+    numericScaleFactor,
     startDate,
     plannedDays,
     previewRetryCount,
@@ -214,6 +222,7 @@ export default function PrepareRecipeForm({
         recipeId: recipe.id,
         preparedDate,
         totalPortions: numericTotalPortions,
+        scaleFactor: numericScaleFactor,
         allocations,
       })
 
@@ -254,20 +263,21 @@ export default function PrepareRecipeForm({
           </label>
 
           <label>
-            <span>Total portions</span>
+            <span>Multiplier</span>
 
             <input
               type="number"
               min="0.01"
               step="0.01"
+              inputMode="decimal"
               required
-              value={totalPortions}
+              value={scaleFactor ?? ''}
+              disabled={isSubmitting}
               onChange={(event) => {
-                const value = event.target.value
+                const value = event.target.valueAsNumber
 
-                setTotalPortions(value)
-                onTotalPortionsChange(value)
                 clearPreview()
+                onScaleFactorChange(Number.isFinite(value) ? value : null)
               }}
             />
           </label>
@@ -331,7 +341,7 @@ export default function PrepareRecipeForm({
         {!hasValidPlanningInputs && (
           <ErrorList
             messages={[
-              'Enter valid portions and dates. Each day needs at least 0.01 portion.',
+              'Enter a positive multiplier with up to 2 decimal places and valid dates. Each day needs at least 0.01 portion.',
             ]}
           />
         )}

@@ -369,7 +369,8 @@ public sealed class PreparedRecipesController(
                 userId,
                 sourceRecipe,
                 request.PreparedDate,
-                request.TotalPortions);
+                request.TotalPortions,
+                request.ScaleFactor);
 
             if (requestedAllocatedPortions > 0)
             {
@@ -491,7 +492,8 @@ public sealed class PreparedRecipesController(
                 userId,
                 sourceRecipe,
                 request.PreparedDate,
-                request.TotalPortions);
+                request.TotalPortions,
+                request.ScaleFactor);
 
             var proposals =
                 PreparedRecipePortionDistributor
@@ -509,15 +511,10 @@ public sealed class PreparedRecipesController(
 
             return Ok(response);
         }
-        catch (ArgumentException exception)
-        {
-            ModelState.AddModelError(
-                nameof(request),
-                exception.Message);
-
-            return ValidationProblem(ModelState);
-        }
-        catch (InvalidOperationException exception)
+        catch (Exception exception)
+        when (exception is ArgumentException or
+              InvalidOperationException or
+              OverflowException)
         {
             ModelState.AddModelError(
                 nameof(request),
